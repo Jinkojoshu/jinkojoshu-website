@@ -300,6 +300,8 @@ if (globe && window.GLOBE_LAND) {
   const ctx = globe.getContext('2d');
   const RAD = Math.PI / 180;
   const ink = '#141414', sheet = '#F5F3EE', mono = "500 10px 'IBM Plex Mono', monospace";
+  const hubFont = "600 11px 'IBM Plex Mono', monospace";
+  let labelBoxes = [];   // [place, x, y, w, h] of each label, so a label is clickable too
   let lon0 = 12, lat0 = 42;           // the point facing us (start over Europe)
   let size = 0, dpr = 1, R = 0, baseR = 0, zoom = 1, active = -1, popFor = -1, idleUntil = 0, tween = null, dirty = true;
 
@@ -337,23 +339,45 @@ if (globe && window.GLOBE_LAND) {
       ctx.fillRect(x - d / 2, y - d / 2, d, d);
     }
     ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke();
-    // places
-    ctx.font = mono; ctx.textBaseline = 'middle';
-    places.forEach((pl, i) => {
+    // places: cities close together get their label pulled out on a thin leader line (pl.off, in px),
+    // the busiest city (pl.hub) gets a bigger dot and its number of projects
+    ctx.textBaseline = 'middle';
+    labelBoxes = [];
+    const order = places.map((pl, i) => [pl, i]).sort((a, b) => (b[0].hub ? 1 : 0) - (a[0].hub ? 1 : 0));   // hub first: nearby dots stay visible on top
+    order.forEach(([pl, i]) => {
       const pt = project(pl.lon, pl.lat);
       if (!pt) return;
-      const [x, y] = pt, on = i === active;
-      ctx.beginPath(); ctx.arc(x, y, on ? 5 : 3.5, 0, 2 * Math.PI); ctx.fillStyle = on ? '#8CCBEA' : ink; ctx.fill();
+      const [x, y] = pt, on = i === active, r = pl.hub ? 5.5 : 3.5;
+      let label = pl.city.split(' · ')[0].toUpperCase();
+      if (pl.hub && pl.items.length > 1) label += ` · ${pl.items.length}`;
+      ctx.font = pl.hub ? hubFont : mono;
+      const tw = ctx.measureText(label).width;
+      let lx, ly, left;
+      if (pl.off) {
+        // spread the labels further apart as you zoom out, a little less when zoomed in
+        const k = Math.max(.6, 1 / Math.sqrt(zoom));
+        lx = x + pl.off[0] * k; ly = y + pl.off[1] * k; left = pl.off[0] < 0;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx, ly); ctx.lineTo(lx + (left ? -4 : 4), ly);
+        ctx.lineWidth = .8; ctx.strokeStyle = ink; ctx.stroke();
+        lx += left ? -7 : 7;
+      } else {
+        left = pl.side === 'left';
+        if (!left && x + 15 + tw > size) left = true;
+        if (left && x - 15 - tw < 0) left = false;
+        lx = x + (left ? -1 : 1) * (on ? 15 : 8); ly = y + (pl.dy || 0);
+      }
+      if (left && lx - tw < 2) { left = false; lx = x + 8; ly = y; }
+      if (!pl.hub) { ctx.beginPath(); ctx.arc(x, y, (on ? r + 1.5 : r) + 2, 0, 2 * Math.PI); ctx.fillStyle = sheet; ctx.fill(); }   // light ring: a dot next to Amsterdam stays its own dot
+      ctx.beginPath(); ctx.arc(x, y, on ? r + 1.5 : r, 0, 2 * Math.PI); ctx.fillStyle = on ? '#8CCBEA' : ink; ctx.fill();
       ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.stroke();
       if (on) { ctx.beginPath(); ctx.arc(x, y, 11, 0, 2 * Math.PI); ctx.lineWidth = .8; ctx.stroke(); }
-      const label = pl.city.split(' · ')[0].toUpperCase();
-      const tw = ctx.measureText(label).width;
-      let left = pl.side === 'left';
-      if (!left && x + 15 + tw > size) left = true;
-      if (left && x - 15 - tw < 0) left = false;
-      ctx.fillStyle = ink;
+      // a light backing so labels stay readable over the land dots
+      const bx = left ? lx - tw - 3 : lx - 3;
+      ctx.fillStyle = 'rgba(245,243,238,.85)'; ctx.fillRect(bx, ly - 7, tw + 6, 14);
+      ctx.fillStyle = on ? '#2E7FA8' : ink;
       ctx.textAlign = left ? 'right' : 'left';
-      ctx.fillText(label, x + (left ? -1 : 1) * (on ? 15 : 8), y + (pl.dy || 0));
+      ctx.fillText(label, lx, ly);
+      labelBoxes.push([i, bx, ly - 8, tw + 6, 16]);
     });
     placePop();
   }
@@ -459,6 +483,7 @@ if (globe && window.GLOBE_LAND) {
       const dist = Math.hypot(pt[0] - mx, pt[1] - my);
       if (dist < best) { best = dist; hit = i; }
     });
+    if (hit < 0) for (const [i, x, y, w, h] of labelBoxes) if (mx >= x && mx <= x + w && my >= y && my <= y + h) { hit = i; break; }
     if (hit >= 0) { focus(hit); openPop(hit); } else pop.hidden = true;
   });
   list.forEach((li, i) => li.addEventListener('mouseenter', () => focus(i)));

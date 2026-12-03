@@ -401,7 +401,7 @@ def yt_thumb(yid):
 DH = ("world", "Back to the globe")
 # Where the dance work happened (lat, lon): the globe that opens the issue
 PLACES = [
-    dict(city="Amsterdam · Netherlands", lat=52.37, lon=4.90, dy=5, items=[
+    dict(city="Amsterdam · Netherlands", lat=52.37, lon=4.90, off=(-34, -30), hub=True, items=[
         ("ASICS · Metallic Pack", "Campaign · AW26", "#asics"),
         ("Claude · C’est La Vie", "Music video", "#claude"),
         ("Yade Lauren", "Festival show", "#yade"),
@@ -411,16 +411,16 @@ PLACES = [
         ("Short movie", "Film", "#shortmovie"),
         ("A$AP Rocky", "Tour", "#asap"),
         ("Lucid Dreaming", "Film", "commercials.html?film=lucid")]),
-    dict(city="Lowlands · Biddinghuizen", lat=52.45, lon=5.69, dy=-15, items=[("Oh My: The Holy GraiLL", "Dance film", "#holygraill")]),
-    dict(city="London", lat=51.51, lon=-0.13, side="left", dy=-8, items=[
+    dict(city="Lowlands · Biddinghuizen", lat=52.45, lon=5.69, off=(34, -26), items=[("Oh My: The Holy GraiLL", "Dance film", "#holygraill")]),
+    dict(city="London", lat=51.51, lon=-0.13, off=(-30, -10), items=[
         ("Madonna · Confessions II", "Music video", "#madonna"),
         ("Breakin’ Convention", "Ghetto Funk", "#ghettofunk"),
         ("Collab with Jan", "Dance video", "#janlondon")]),
-    dict(city="Budapest", lat=47.50, lon=19.04, dy=4, items=[("Sziget Festival", "Main programme", "#sziget")]),
+    dict(city="Budapest", lat=47.50, lon=19.04, off=(26, 12), items=[("Sziget Festival", "Main programme", "#sziget")]),
     dict(city="Guilin · China", lat=25.27, lon=110.29, side="left", items=[("On the bridge", "Dance film", "#bridge")]),
     dict(city="Nanjing · China", lat=32.06, lon=118.80, items=[("The Greatest Show", "Ghetto Funk", "#tgs")]),
     dict(city="Bandung · Indonesia", lat=-6.91, lon=107.61, items=[("Elevate the Future", "Teaching · with Akyna", "#elevate")]),
-    dict(city="Paris", lat=48.86, lon=2.35, dy=6, items=[("Nike × Wemby", "Commercial", "commercials.html?film=wemby")]),
+    dict(city="Paris", lat=48.86, lon=2.35, off=(-30, 18), items=[("Nike × Wemby", "Commercial", "commercials.html?film=wemby")]),
     dict(city="Barcelona", lat=41.39, lon=2.17, dy=8, items=[("Samsung", "Commercial", "commercials.html?film=samsung")]),
     dict(city="Mexico City", lat=19.43, lon=-99.13, dy=6, items=[("Despertares · 2×", "Ghetto Funk", "#ghettofunk")]),
     dict(city="Canada", lat=43.65, lon=-79.38, dy=-6, items=[("Ghetto Funk on tour", "Tour", "#ghettofunk")]),
@@ -432,6 +432,7 @@ places_list = "".join(
     + "".join(f'<a href="{h}"{EXT if h.startswith("http") else ""}><b>{e(t)}</b><span>{e(k)}</span></a>' for t, k, h in pl["items"]) + '</li>'
     for n, pl in enumerate(PLACES))
 GLOBE_DATA = e(json.dumps([dict(city=pl["city"], lat=pl["lat"], lon=pl["lon"], side=pl.get("side", "right"), dy=pl.get("dy", 0), home=pl.get("home", False),
+                                off=pl.get("off"), hub=pl.get("hub", False),
                                 items=[dict(t=t, k=k, h=h) for t, k, h in pl["items"]]) for pl in PLACES]))
 
 GF_VIDEOS = [
