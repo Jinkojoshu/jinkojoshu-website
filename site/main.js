@@ -339,7 +339,7 @@ if (globe && window.GLOBE_LAND) {
       ctx.fillRect(x - d / 2, y - d / 2, d, d);
     }
     ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke();
-    // places: cities close together get their label pulled out on a thin leader line (pl.off, in px),
+    // places: labels of cities close together get their own fixed spot next to the dot (pl.off, in px),
     // the busiest city (pl.hub) gets a bigger dot and its number of projects
     ctx.textBaseline = 'middle';
     labelBoxes = [];
@@ -347,35 +347,34 @@ if (globe && window.GLOBE_LAND) {
     order.forEach(([pl, i]) => {
       const pt = project(pl.lon, pl.lat);
       if (!pt) return;
-      const [x, y] = pt, on = i === active, r = pl.hub ? 5.5 : 3.5;
+      // pl.nudge: shift a dot a few px (less as you zoom in) so it does not sit on top of a close neighbour
+      const nz = pl.nudge ? 1 / zoom : 0;
+      const x = pt[0] + (pl.nudge ? pl.nudge[0] * nz : 0), y = pt[1] + (pl.nudge ? pl.nudge[1] * nz : 0), on = i === active, r = pl.hub ? 5.5 : 3.5;
       let label = pl.city.split(' · ')[0].toUpperCase();
       if (pl.hub && pl.items.length > 1) label += ` · ${pl.items.length}`;
       ctx.font = pl.hub ? hubFont : mono;
       const tw = ctx.measureText(label).width;
       let lx, ly, left;
+      let center = false;
       if (pl.off) {
-        // spread the labels further apart as you zoom out, a little less when zoomed in
-        const k = Math.max(.6, 1 / Math.sqrt(zoom));
-        lx = x + pl.off[0] * k; ly = y + pl.off[1] * k; left = pl.off[0] < 0;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx, ly); ctx.lineTo(lx + (left ? -4 : 4), ly);
-        ctx.lineWidth = .8; ctx.strokeStyle = ink; ctx.stroke();
-        lx += left ? -7 : 7;
+        center = pl.off[0] === 0; left = pl.off[0] < 0; lx = x + pl.off[0]; ly = y + pl.off[1];
       } else {
         left = pl.side === 'left';
         if (!left && x + 15 + tw > size) left = true;
         if (left && x - 15 - tw < 0) left = false;
         lx = x + (left ? -1 : 1) * (on ? 15 : 8); ly = y + (pl.dy || 0);
       }
-      if (left && lx - tw < 2) { left = false; lx = x + 8; ly = y; }
+      if (!center && left && lx - tw < 2) { left = false; lx = x + 8; ly = y; }
       if (!pl.hub) { ctx.beginPath(); ctx.arc(x, y, (on ? r + 1.5 : r) + 2, 0, 2 * Math.PI); ctx.fillStyle = sheet; ctx.fill(); }   // light ring: a dot next to Amsterdam stays its own dot
-      ctx.beginPath(); ctx.arc(x, y, on ? r + 1.5 : r, 0, 2 * Math.PI); ctx.fillStyle = on ? '#8CCBEA' : ink; ctx.fill();
-      ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, on ? r + 1.5 : r, 0, 2 * Math.PI);
+      ctx.fillStyle = on ? '#8CCBEA' : pl.open ? sheet : ink; ctx.fill();   // pl.open: drawn as a ring, so it reads apart from its neighbour
+      ctx.lineWidth = pl.open ? 1.6 : 1.2; ctx.strokeStyle = ink; ctx.stroke();
       if (on) { ctx.beginPath(); ctx.arc(x, y, 11, 0, 2 * Math.PI); ctx.lineWidth = .8; ctx.stroke(); }
       // a light backing so labels stay readable over the land dots
-      const bx = left ? lx - tw - 3 : lx - 3;
+      const bx = center ? lx - tw / 2 - 3 : left ? lx - tw - 3 : lx - 3;
       ctx.fillStyle = 'rgba(245,243,238,.85)'; ctx.fillRect(bx, ly - 7, tw + 6, 14);
       ctx.fillStyle = on ? '#2E7FA8' : ink;
-      ctx.textAlign = left ? 'right' : 'left';
+      ctx.textAlign = center ? 'center' : left ? 'right' : 'left';
       ctx.fillText(label, lx, ly);
       labelBoxes.push([i, bx, ly - 8, tw + 6, 16]);
     });
