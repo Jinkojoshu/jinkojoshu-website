@@ -26,12 +26,14 @@ COMMERCIALS = [
     dict(logos=["nike"], title="Nike", sub="Behind the scenes · male model", thumb="nikebts", focus="50% 30%", video="nike-bts"),
     dict(title="Colbe", sub="Make work move you", thumb="colbe", focus="58% 50%", youtube="k9YMgz8dCho"),
 ]
+ASICS = dict(title="ASICS", sub="Metallic Pack · AW26", thumb="asics", focus="30% 40%", video="asics-metallic-pack",
+             note="A Void Studios production · Directed by Nils Dragstra & Daan Zahradnik · Movement direction: Ruth Lee · Styling: Anne Baarslag · Photography: Daan Zahradnik")
 # The big feature page of the commercials (vertical film on Vimeo)
 WEMBY = dict(logos=["nike"], title="Nike × Wemby", sub="Basketball · 2025", thumb="wemby", vimeo="1175554062",
              note="Booked by I Could Never Be A Dancer as part of the main cast for Nike Basketball — together we created a dance-basketball film for Victor Wembanyama.")
 
 # Last page of the commercials: the brands
-BRANDS = [("Nike", ["nike"], "2023 · 2025"), ("Samsung", ["samsung"], "2024"), ("bol × JBL", ["bol", "jbl"], "2026"),
+BRANDS = [("ASICS", [], "2026"), ("Nike", ["nike"], "2023 · 2025"), ("Samsung", ["samsung"], "2024"), ("bol × JBL", ["bol", "jbl"], "2026"),
           ("Philips", ["philips"], "2025"), ("Lavish", ["lavish"], "2025"), ("The Athlete’s Foot", ["footathletes"], "2025"),
           ("Lucid Dreaming", [], "2023 · Award"), ("Colbe", [], "Commercial"), ("Madonna", [], "Film"), ("Eurovision", [], "2025")]
 
@@ -52,6 +54,8 @@ LB = {
     26: ("lookbook-new-05", "Portrait by Brandon Broodje"),
     27: ("lookbook-new-06", "Portrait for Levi’s"),
     28: ("lookbook-new-07", "In motion, shot by Veerle Haan"),
+    29: ("asics-02", "ASICS — Metallic Pack AW26, photo by Daan Zahradnik"),
+    30: ("asics-05", "ASICS — Metallic Pack AW26, photo by Daan Zahradnik"),
 }
 # Photographers whose name in a caption links to their site
 CREDIT_LINKS = {"Pasqual Dominic": "https://www.pasqualdominic.com/"}
@@ -178,14 +182,14 @@ def feature_page(section, kicker, right, heading, deck, media, after=""):
 REPRESENTED = '<a href="https://www.aplmodels.com/men" target="_blank" rel="noopener">APL</a> · <a href="https://themovers.amsterdam/" target="_blank" rel="noopener">The Movers</a>'
 
 
-def contact_page():
+def contact_page(logo=""):
     return Page(f'''<div class="pg">{top("Back cover", "Bookings &amp; collabs")}
   <div class="contact-links">
     <a href="mailto:info@jinkojoshu.com">info@jinkojoshu.com</a>
     <a href="https://www.instagram.com/jinkojoshu/" target="_blank" rel="noopener">Instagram — @jinkojoshu</a>
     <span class="rep">Represented by {REPRESENTED}</span>
     <span class="jp">ジンコ・ジョシュ</span>
-  </div>
+  </div>{logo}
 </div>''' + giant(["Work", "with me"], "Work with me").replace('<div class="band">', '<a class="band band-link" href="mailto:info@jinkojoshu.com">', 1).replace("</h2></div>", "</h2></a>"), None, "dark", "52%")
 
 
@@ -315,8 +319,8 @@ def strip_cell(c, no):
             f'<span class="strip-cap"><b>{no}</b> {e(c["title"])} · {e(c["sub"])}</span></button>')
 
 
-ORDER = [COMMERCIALS[0], WEMBY, COMMERCIALS[1], COMMERCIALS[2], COMMERCIALS[3],   # on the opener
-         COMMERCIALS[4], COMMERCIALS[5], COMMERCIALS[6], COMMERCIALS[7], COMMERCIALS[8]]  # further along the strip
+ORDER = [ASICS, COMMERCIALS[0], WEMBY, COMMERCIALS[1], COMMERCIALS[2],   # on the opener
+         COMMERCIALS[3], COMMERCIALS[4], COMMERCIALS[5], COMMERCIALS[6], COMMERCIALS[7], COMMERCIALS[8]]  # further along the strip  # further along the strip
 cells = [strip_cell(c, f"{i:02d}") for i, c in enumerate(ORDER, 1)]
 strip = "".join(cells)
 COMM_ART = f'''<div class="spread-art comm-art">
@@ -339,6 +343,8 @@ issue1 = [
   <div class="brands brands-logos">{brands}</div>
   <span class="pg-note">Awards — Lucid Dreaming — Gouden Kalf competition · Coast Contra — Berlin Music Video Awards</span></div>''', C),
     opener_page(L, "Issue Nº01 · Lookbook", "Lookbook", "In front of the lens — campaigns, editorials and film.", 2, LB[2]),
+    bleed_page(L, 29, LB[29]),
+    framed_page(L, "Lookbook", 30, LB[30]),
     framed_page(L, "Lookbook", 5, LB[5]),
     bleed_page(L, 9, LB[9]),
     framed_page(L, "Lookbook", 8, LB[8]),
@@ -396,6 +402,7 @@ DH = ("world", "Back to the globe")
 # Where the dance work happened (lat, lon): the globe that opens the issue
 PLACES = [
     dict(city="Amsterdam · Netherlands", lat=52.37, lon=4.90, dy=5, items=[
+        ("ASICS · Metallic Pack", "Campaign · AW26", "#asics"),
         ("Claude · C’est La Vie", "Music video", "#claude"),
         ("Yade Lauren", "Festival show", "#yade"),
         ("JMD", "Stage", "#jmd"),
@@ -481,6 +488,21 @@ issue2 = [
              f'<div class="pg">{top("Elevate the Future", "Bandung")}<p class="pg-deck">Dance as a universal language: a bridge between young dancers in Indonesia and the Netherlands.</p></div>'
              + giant(["Elevate", "the future"], "Elevate the Future"), "accent", right_band="52%",
              extra_left='<a class="more-btn" href="https://www.voordekunst.nl/projecten/19807-elevate-the-future" target="_blank" rel="noopener">About the project</a>'),
+    *project("asics", DH, "Amsterdam", "Campaign · AW26", "ASICS · Metallic Pack",
+             "Dancer in the ASICS AW26 Metallic Pack campaign, a Void Studios production shot in Amsterdam. "
+             "I also did the casting for the twenty dancers around us.",
+             [("Where", "Amsterdam"), ("Role", "Dancer · casting of the dancers"), ("Year", "2026")],
+             watch_media("video", "asics-metallic-pack", "ASICS · Metallic Pack AW26", "assets/thumbs/asics.jpg"),
+             extra_left=credits([("Production", "Void Studios"), ("Direction", "Nils Dragstra & Daan Zahradnik"),
+                                 ("Produced by", "Void Studios · 50mm Amsterdam · N. Serayesh"), ("DoP", "Daan Huttinga"),
+                                 ("Movement director", "Ruth Lee"), ("Styling", "Anne Baarslag"), ("Set design", "June Worldwide"),
+                                 ("Photography", "Daan Zahradnik"), ("Edit", "Stan Vriend"), ("Colour", "Didrik Bråthen"),
+                                 ("Cast", "Comfort Zones, Jinko Joshu, Aus Hole, Helena, with Leonarda, Ammaar, Annalisa, Jieon, Sarah, "
+                                          "Andrea, Nigel, Shinshan, Larissa, Alex, Wesley, Noa Naomi, Fay, David, Pasqual, Jill, Evan, "
+                                          "Daimon, Victoire and Yoeri")])
+             + '<a class="more-btn" href="#asics-photos">The photos →</a>'),
+    with_anchor("asics-photos", bleed_page(None, 1, ("asics-03", "ASICS — Metallic Pack AW26, photo by Daan Zahradnik"))),
+    bleed_page(None, 2, ("asics-04", "ASICS — Metallic Pack AW26, photo by Daan Zahradnik")),
     *project("madonna", DH, "London", "Music video", "Madonna · Confessions II",
              "Dancer in Madonna’s <i>Confessions II · The Film</i>. My part starts at 06:55; the player jumps straight there.",
              [("Where", "London"), ("Role", "Dancer"), ("Watch from", "06:55")],
@@ -576,13 +598,22 @@ issue3 = [
 
 # ───────────────────────── Nº05 My brand: Akyna ─────────────────────────
 A = ("akyna", "Akyna")
+AK = {1: ("akyna-01", "Akyna · AW26"), 2: ("akyna-02", "Akyna · AW26"), 3: ("akyna-03", "Akyna · AW26"),
+      4: ("akyna-04", "Akyna · hoodie"), 5: ("akyna-05", "Akyna · Akyna archives, testing department"),
+      6: ("akyna-06", "Akyna · blue zip-up"), 7: ("akyna-07", "Akyna in Tokyo")}
 issue5 = [
-    Page(f'''<div class="pg">{top("Issue Nº05 · My brand", "AW26")}
+    Page(f'''<div class="pg">{top("Issue Nº05 · My brand", "Akyna")}
   <p class="pg-deck">Akyna is the brand I started together with Pasqual. From production to design, we do everything ourselves.</p>
   <a class="more-btn" href="https://akyna-project.com/" target="_blank" rel="noopener">akyna-project.com</a>
-  {grid([tile("akyna-02", "Akyna · AW26"), tile("akyna-03", "Akyna · AW26")], 2, 1)}
+  <img class="akyna-logo" src="assets/mag/akyna-logo.png" alt="Akyna logo">
 </div>''' + giant(["Akyna"], "Akyna", cls="wide"), A, "accent", "30%"),
-    bleed_page(A, 1, ("akyna-01", "Akyna · AW26")),
+    bleed_page(A, 1, AK[1]),
+    framed_page(A, "Akyna", 4, AK[4]),
+    bleed_page(A, 6, AK[6]),
+    pair_page(A, "Akyna · AW26", (2, AK[2]), (3, AK[3])),
+    framed_page(A, "Akyna", 5, AK[5]),
+    bleed_page(A, 7, AK[7]),
+    contact_page('<img class="contact-logo" src="assets/mag/akyna-logo.png" alt="Akyna logo">'),
 ]
 
 # ───────────────────────── Nº04 On film ─────────────────────────
@@ -613,6 +644,10 @@ def mini(href, no, name, mast, img, focus, cap):
     </a>'''
 
 
+# The newest job, shown top right on the cover (links straight to the film)
+RECENT = dict(title="ASICS — Global campaign", sub="Metallic Pack AW26 · Watch the film", img="asics-03", focus="55% 40%",
+              href="commercials.html?film=asics")
+
 index = head("Jinko Joshu — Magazine Nº01",
              "Jinko Joshu — Amsterdam-based performer. Commercials, dance, styling, photography and the label Akyna.", "home") + f'''
 <main class="desk">
@@ -626,6 +661,11 @@ index = head("Jinko Joshu — Magazine Nº01",
     </div>
     <div class="page page-r" style="--band:50%">
       <span class="folio folio-r">Amsterdam · @jinkojoshu</span>
+      <a class="recent" href="{RECENT["href"]}">
+        <span class="recent-kicker">Most recent work</span>
+        <span class="recent-img"><img src="assets/img/{RECENT["img"]}-sm.jpg" alt="" style="object-position:{RECENT["focus"]}"><span class="recent-play" aria-hidden="true"></span></span>
+        <b>{e(RECENT["title"])}</b><span class="recent-sub">{e(RECENT["sub"])} →</span>
+      </a>
       <a class="open-issue" href="commercials.html"><span>Open the issue</span><b>Commercials &amp; Lookbook →</b></a>
       <div class="reel-wrap">
         <video id="reel" muted playsinline autoplay poster="assets/poster/reel.jpg" aria-label="Showreel: short moments from Jinko Joshu's work"></video>
@@ -654,7 +694,7 @@ out = {
     "commercials": magazine("commercials.html", "Commercials & Lookbook — Jinko Joshu",
                             "Commercials, campaigns and the lookbook of Jinko Joshu.", issue1, "dance.html", "Nº02 Dance"),
     "dance": magazine("dance.html", "Dance — Jinko Joshu",
-                      "Jinko Joshu as dancer and choreographer: Madonna, Claude, The Greatest Show, Yade Lauren and Ghetto Funk Collective.",
+                      "Jinko Joshu as dancer and choreographer: ASICS, Madonna, Claude, The Greatest Show, Yade Lauren and Ghetto Funk Collective.",
                       issue2, "styling.html", "Nº03 Styling", hub=True,
                       scripts='<script src="assets/globe-land.js"></script>\n'),
     "styling": magazine("styling.html", "Styling — Jinko Joshu",

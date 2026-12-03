@@ -73,7 +73,9 @@ n=0; for f in "styling/Styling coast contra "/*;    do n=$((n+1)); img "$f" coas
 
 # Added 2026-10-06 (named explicitly so new files never shift the numbering above)
 img "styling/Styling coast contra /Cover styling.JPEG"             styling-cover
-n=0; for f in Akyna/*.jpg;                          do n=$((n+1)); img "$f" akyna-0$n; done
+img "Akyna/Akyna AW26 E-COM0546 1 1 v2.jpg"                        akyna-01
+img "Akyna/Akyna AW26 E-COM0568 1 1 1.jpg"                         akyna-02
+img "Akyna/Akyna AW26 E-COM0583 1 1.jpg"                           akyna-03
 # "On film" magazine: every photo in PHOTOGRAPHY (files only) + the polaroids in their own folder
 img "PHOTOGRAPHY/569769000020.jpg"                             onfilm-01
 img "PHOTOGRAPHY/61330037.jpg"                                 onfilm-02
@@ -130,6 +132,22 @@ n=0; for f in "styling/Collectief Mamm ( theater shows ) /Big 30 "/*.webp; do n=
 n=0; for f in "styling/Collectief Mamm ( theater shows ) /Ruim"/*.jpeg;    do n=$((n+1)); img "$f" mamm-ruim-0$n; done
 # Colbe commercial (YouTube): the still in the strip
 [[ -f site/assets/thumbs/colbe.jpg ]] || curl -s -o site/assets/thumbs/colbe.jpg https://i.ytimg.com/vi/k9YMgz8dCho/maxresdefault.jpg
+
+# Added 2026-10-09: more Akyna (named explicitly: the AKYNA… files would shift the numbering of the loop above)
+img "Akyna/AKYNA E-COM0004 1.jpg"                                  akyna-04
+img "Akyna/AKYNA E-COM6073 1.jpg"                                  akyna-05
+img "Akyna/Akyna blue zip up webshop.jpg"                          akyna-06
+img "Akyna/Akyna_Tokyo.JPG"                                        akyna-07
+[[ -f site/assets/mag/akyna-logo.png ]] || sips -s format png -Z 900 "Akyna/AKYNA LOGO BLACK.png" --out site/assets/mag/akyna-logo.png >/dev/null
+
+# Added 2026-12-03 — ASICS Metallic Pack AW26 (film: the smaller 1080p export)
+vid "Full commercials/Asics /Asics_MetallicPack_Edit_Main_Final_3x2 (1).mov"  asics-metallic-pack
+img "Full commercials/Asics /ASICS AW26 METALLIC PACK_05.jpg"      asics-01
+img "Full commercials/Asics /ASICS AW26 METALLIC PACK_07.jpg"      asics-02
+img "Full commercials/Asics /ASICS AW26 METALLIC PACK_18.jpg"      asics-03
+img "Full commercials/Asics /ASICS AW26 METALLIC PACK_22.jpg"      asics-04
+img "Full commercials/Asics /ASICS AW26 METALLIC PACK_24.jpg"      asics-05
+# thumb: frame at 46.5 s →  swift tools/frames.swift frame site/assets/video/asics-metallic-pack.mp4 site/assets/thumbs/asics.jpg 46.5
 
 # YouTube thumbnails
 for id in WEawH7y-SRs ulqwdGpfbvk NjRvXjSHze4 yJtckcMHM2g oVR1SJvekRw CV84FmeBRbU 0otuG_RO1mI hEHwr5k9pd0; do
