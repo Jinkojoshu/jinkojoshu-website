@@ -13,8 +13,8 @@ if (reel) {
   // Play order by clip number: Lucid Dreaming (11) opens the reel and matches the poster, then the rest in order.
   const reelOrder = [11, 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15]; // clip 8 (0.8 s) left out: too short, it made the cut jump
   const reelClips = reelOrder.map(n => `assets/reel/reel-${String(n).padStart(2, '0')}.mp4`);
-  // where to aim the crop per clip number (default: centre) — clip 2 (Madonna) is aimed at Jinko turning on the right
-  const focusByClip = { 2: '75% 40%' };
+  // where to aim the crop per clip number (default: centre) — clip 2 (Madonna) is aimed at Jinko on the left
+  const focusByClip = { 2: '15% 40%' };
   const reelFocus = Object.fromEntries(reelOrder.map((n, i) => [i, focusByClip[n]]).filter(([, f]) => f));
   // Two players take turns: while one plays, the next clip is already loaded in the other (no stutter between clips).
   const spare = reel.cloneNode();
