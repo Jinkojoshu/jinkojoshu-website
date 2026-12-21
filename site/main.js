@@ -11,7 +11,7 @@
 const reel = document.getElementById('reel');
 if (reel) {
   // Play order by clip number: Lucid Dreaming (11) opens the reel and matches the poster, then the rest in order.
-  const reelOrder = [11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15];
+  const reelOrder = [11, 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15]; // clip 8 (0.8 s) left out: too short, it made the cut jump
   const reelClips = reelOrder.map(n => `assets/reel/reel-${String(n).padStart(2, '0')}.mp4`);
   // where to aim the crop per clip number (default: centre) — clip 2 (Madonna) is aimed at Jinko turning on the right
   const focusByClip = { 2: '75% 40%' };
@@ -23,26 +23,34 @@ if (reel) {
   spare.removeAttribute('poster');
   reel.after(spare);
   let front = reel, back = spare, reelIndex = 0;
+  const FADE = 0.5; // seconds of crossfade between clips (matches the CSS transition)
   const load = (v, i) => {
+    v.switched = false;
+    v.autoplay = false;           // a waiting clip must not start on its own (it would be half-way through when its turn comes)
     v.preload = 'auto';
     v.src = reelClips[i];
+    v.pause();
     v.style.objectPosition = reelFocus[i] || '';
   };
   load(front, 0);
   front.play().catch(() => {});
   load(back, 1);
   const next = (ev) => {
-    if (ev.target !== front) return;
+    if (ev.target !== front || front.switched) return;
+    front.switched = true;
     reelIndex = (reelIndex + 1) % reelClips.length;
+    back.currentTime = 0;
     back.play().catch(() => {});
     back.classList.add('front');
     front.classList.remove('front');
     [front, back] = [back, front];
-    load(back, (reelIndex + 1) % reelClips.length);
+    const outgoing = back, upcoming = (reelIndex + 1) % reelClips.length;
+    setTimeout(() => { if (outgoing === back) load(outgoing, upcoming); }, FADE * 1000 + 50); // swap the source only after the fade-out
   };
   front.classList.add('front');
-  reel.addEventListener('ended', next);
-  spare.addEventListener('ended', next);
+  // Start the next clip just before this one ends, so the two overlap in a short crossfade instead of a hard cut.
+  const nearEnd = (ev) => { const v = ev.target; if (v.duration && v.currentTime >= v.duration - FADE) next(ev); };
+  [reel, spare].forEach((v) => { v.addEventListener('timeupdate', nearEnd); v.addEventListener('ended', next); });
 
   // Sound: the showreel track. Browsers never autoplay with sound, so the visitor switches it on.
   const track = document.getElementById('reel-audio');
