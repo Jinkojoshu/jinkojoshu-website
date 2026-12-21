@@ -646,7 +646,7 @@ def mini(href, no, name, mast, img, focus, cap):
 
 
 # The newest job, shown top right on the cover (links straight to the film)
-RECENT = dict(title="ASICS — Global campaign", sub="Metallic Pack AW26 · Watch the film", img="asics-03", focus="55% 40%",
+RECENT = dict(title="ASICS — Global campaign", sub="Metallic Pack AW26 · Watch the film", img="asics-03", focus="55% 40%", cutout="halftone-asics",
               href="commercials.html?film=asics")
 
 index = head("Jinko Joshu — Magazine Nº01",
@@ -664,7 +664,7 @@ index = head("Jinko Joshu — Magazine Nº01",
       <span class="folio folio-r">Amsterdam · @jinkojoshu</span>
       <a class="recent" href="{RECENT["href"]}">
         <span class="recent-kicker">Most recent work</span>
-        <span class="recent-img"><img src="assets/img/{RECENT["img"]}-sm.jpg" alt="" style="object-position:{RECENT["focus"]}"><span class="recent-play" aria-hidden="true"></span></span>
+        <span class="recent-img cutout"><img src="assets/mag/{RECENT["cutout"]}.png" alt=""><span class="recent-play" aria-hidden="true"></span></span>
         <b>{e(RECENT["title"])}</b><span class="recent-sub">{e(RECENT["sub"])} →</span>
       </a>
       <a class="open-issue" href="commercials.html"><span>Open the issue</span><b>Commercials &amp; Lookbook →</b></a>

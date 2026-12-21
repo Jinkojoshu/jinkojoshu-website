@@ -10,9 +10,12 @@
 // Cover showreel (index only): short cuts from the CLIPS - Showreel folder, played back to back.
 const reel = document.getElementById('reel');
 if (reel) {
-  const reelClips = Array.from({ length: 15 }, (_, i) => `assets/reel/reel-${String(i + 1).padStart(2, '0')}.mp4`);
-  // where to aim the crop per clip (default: centre) — clip 2 (Madonna) is aimed at Jinko turning on the right
-  const reelFocus = { 1: '75% 40%' };
+  // Play order by clip number: Lucid Dreaming (11) opens the reel and matches the poster, then the rest in order.
+  const reelOrder = [11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15];
+  const reelClips = reelOrder.map(n => `assets/reel/reel-${String(n).padStart(2, '0')}.mp4`);
+  // where to aim the crop per clip number (default: centre) — clip 2 (Madonna) is aimed at Jinko turning on the right
+  const focusByClip = { 2: '75% 40%' };
+  const reelFocus = Object.fromEntries(reelOrder.map((n, i) => [i, focusByClip[n]]).filter(([, f]) => f));
   // Two players take turns: while one plays, the next clip is already loaded in the other (no stutter between clips).
   const spare = reel.cloneNode();
   spare.removeAttribute('id');
