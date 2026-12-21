@@ -38,7 +38,7 @@ n=0
 for f in "Nike - 1 clip showreel.mp4" "Madonna clips .MOV" "Lavish 2 clip showreel.mp4" "Ghettofunk clips.mp4" \
          "ESC_Claude_Cest-la-Vie_3x2_Fragment_04.mp4" "Lucid dream clip 6..mp4" "Clips - transendence 2.mp4" \
          "Bol x Jbl clip.mov" "voor clips showreel .mov" "Clip Ghettofunk showreel.MP4" "Lucid dreaming 3 clip showreel.mp4" \
-         "For clips .mp4" "Showreel clip .MP4" "VOor showreel clip brug.mp4"; do
+         "For clips .mp4" "Showreel clip .MP4" "VOor showreel clip brug.mp4" "Damn right round jinko.MOV"; do
   n=$((n+1)); out=$R/reel-$(printf %02d $n).mp4; src="CLIPS - Showreel/$f"
   [[ -f $out ]] && continue
   d=$(mdls -raw -name kMDItemDurationSeconds "$src")
@@ -121,6 +121,8 @@ img "PHOTOGRAPHY/R1-06651-027A.JPG"                                onfilm-16
 n=0; for f in "Hair looks "/*;                      do n=$((n+1)); img "$f" hair-$(printf %02d $n); done
 img "Dance clips/Asap rocky tour.jpg"                              asap-01
 img "Dance clips/Asap rocky tour .jpg"                             asap-02
+img "PHOTOS/Asap rocky .JPG"                                      asap-03
+img "PHOTOS/Asap rocky BTS.HEIC"                                  asap-04
 vid "Dance clips/Short movie .MOV"                                 short-movie
 vid "Dance clips/Collab Jan London.MOV"                            dance-jan-london
 

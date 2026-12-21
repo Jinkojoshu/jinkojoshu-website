@@ -10,7 +10,7 @@
 // Cover showreel (index only): short cuts from the CLIPS - Showreel folder, played back to back.
 const reel = document.getElementById('reel');
 if (reel) {
-  const reelClips = Array.from({ length: 14 }, (_, i) => `assets/reel/reel-${String(i + 1).padStart(2, '0')}.mp4`);
+  const reelClips = Array.from({ length: 15 }, (_, i) => `assets/reel/reel-${String(i + 1).padStart(2, '0')}.mp4`);
   // where to aim the crop per clip (default: centre) — clip 2 (Madonna) is aimed at Jinko turning on the right
   const reelFocus = { 1: '75% 40%' };
   // Two players take turns: while one plays, the next clip is already loaded in the other (no stutter between clips).
