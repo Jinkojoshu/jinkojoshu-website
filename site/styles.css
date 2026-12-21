@@ -560,8 +560,3 @@ dialog#lightbox::backdrop { background: rgba(10,10,10,.96); }
   .recent-kicker { font-size: 9px; }
   .recent b { font-size: 15px; margin: 0; }
 }
-
-/* Most recent work as a halftone cut-out (same style as the cover silhouette): no black box */
-.recent-img.cutout { background: none; overflow: visible; aspect-ratio: auto; height: 31cqw; }
-.recent-img.cutout img { object-fit: contain; object-position: right bottom; }
-.recent-img.cutout .recent-play { background: var(--sheet); }
